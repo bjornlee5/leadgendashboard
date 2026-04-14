@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -23,14 +23,14 @@
   --error: #FF7B7B;
   --error-bg: rgba(255,123,123,0.08);
   --error-border: rgba(255,123,123,0.25);
-  --font-serif: 'Merriweather', Georgia, serif;
+  --font-sans: Calibri, 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', 'Lucida Sans Unicode', Arial, sans-serif;
   --font-mono: 'DM Mono', 'Courier New', monospace;
 }
 
 html, body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

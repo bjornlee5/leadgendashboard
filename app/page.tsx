@@ -123,7 +123,7 @@ export default function Home() {
         {/* ── Page title ── */}
         <div style={{ marginBottom: "2.5rem" }}>
           <h1 style={{
-            fontFamily: "var(--font-serif)",
+            fontFamily: "var(--font-sans)",
             fontSize: "clamp(1.75rem, 4vw, 2.5rem)",
             fontWeight: 500,
             lineHeight: 1.2,
@@ -303,11 +303,11 @@ export default function Home() {
               overflow: "hidden",
             }}>
               <div style={{ padding: "1.5rem", borderBottom: "1px solid var(--border)" }}>
-                <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.1rem", fontWeight: 500, marginBottom: "0.25rem" }}>
+                <h2 style={{ fontFamily: "var(--font-sans)", fontSize: "1.1rem", fontWeight: 500, marginBottom: "0.25rem" }}>
                   Ready to launch?
                 </h2>
                 <p style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", color: "var(--text-muted)" }}>
-                  GPT-4o will personalise each email before sending.
+                  GPT-4o-mini will personalise each email before sending.
                 </p>
               </div>
 
@@ -425,7 +425,7 @@ export default function Home() {
 function SectionHeader({ label, badge, action }: { label: string; badge?: string; action?: React.ReactNode }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", marginBottom: "0.75rem" }}>
-      <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1rem", fontWeight: 500 }}>{label}</h2>
+      <h2 style={{ fontFamily: "var(--font-sans)", fontSize: "1rem", fontWeight: 500 }}>{label}</h2>
       {badge && (
         <span style={{
           fontFamily: "var(--font-mono)", fontSize: "0.6rem", fontWeight: 500,
@@ -467,7 +467,7 @@ function Cell({ children, mono, bold, muted }: { children: React.ReactNode; mono
   return (
     <div style={{
       flex: 1,
-      fontFamily: mono ? "var(--font-mono)" : "var(--font-serif)",
+      fontFamily: mono ? "var(--font-mono)" : "var(--font-sans)",
       fontSize: mono ? "0.72rem" : "0.82rem",
       fontWeight: bold ? 500 : 400,
       color: muted ? "var(--text-muted)" : "var(--text)",
