@@ -71,7 +71,8 @@ export default function Home() {
   }
 
   async function handleLaunch() {
-    const toSend = leads.filter((l) => selectedLeads.has(l.id));
+    // Only send leads that are selected AND have an email address
+    const toSend = leads.filter((l) => selectedLeads.has(l.id) && l.email);
     if (toSend.length === 0) return;
 
     setLaunching(true);
@@ -96,6 +97,7 @@ export default function Home() {
   }
 
   const selectedCount = selectedLeads.size;
+  const readyCount = leads.filter((l) => selectedLeads.has(l.id) && l.email).length;
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--text)" }}>
@@ -194,7 +196,13 @@ export default function Home() {
                             <Checkbox checked={checked} />
                           </div>
                           <Cell bold>{lead.first_name} {lead.last_name}</Cell>
-                          <Cell mono>{lead.email}</Cell>
+                          <Cell mono>
+                            {lead.email || (
+                              <span style={{ color: "var(--text-dim)", fontStyle: "italic", fontSize: "0.68rem" }}>
+                                no email yet
+                              </span>
+                            )}
+                          </Cell>
                           <Cell>{lead.company}</Cell>
                           <Cell muted>{lead.title}</Cell>
                         </div>
@@ -314,7 +322,8 @@ export default function Home() {
               <div style={{ padding: "1.25rem 1.5rem" }}>
                 {/* Summary stats */}
                 {[
-                  ["Selected leads", selectedCount.toString()],
+                  ["Selected", selectedCount.toString()],
+                  ["Ready (has email)", readyCount.toString()],
                   ["Email steps", sequence.length.toString()],
                   ["Sender", "Instantly.ai"],
                 ].map(([k, v]) => (
@@ -328,12 +337,12 @@ export default function Home() {
               <div style={{ padding: "0 1.5rem 1.5rem" }}>
                 <button
                   onClick={handleLaunch}
-                  disabled={launching || selectedCount === 0}
+                  disabled={launching || readyCount === 0}
                   style={{
                     width: "100%",
                     padding: "0.9rem",
-                    background: selectedCount > 0 && !launching ? "var(--accent)" : "var(--surface-raised)",
-                    color: selectedCount > 0 && !launching ? "#0D1929" : "var(--text-muted)",
+                    background: readyCount > 0 && !launching ? "var(--accent)" : "var(--surface-raised)",
+                    color: readyCount > 0 && !launching ? "#0D1929" : "var(--text-muted)",
                     border: "none",
                     borderRadius: 3,
                     fontFamily: "var(--font-mono)",
@@ -341,7 +350,7 @@ export default function Home() {
                     fontWeight: 500,
                     letterSpacing: "0.18em",
                     textTransform: "uppercase",
-                    cursor: selectedCount === 0 || launching ? "not-allowed" : "pointer",
+                    cursor: readyCount === 0 || launching ? "not-allowed" : "pointer",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -363,7 +372,7 @@ export default function Home() {
                       Launching…
                     </>
                   ) : (
-                    `Launch campaign (${selectedCount})`
+                    `Launch campaign (${readyCount} ready)`
                   )}
                 </button>
               </div>

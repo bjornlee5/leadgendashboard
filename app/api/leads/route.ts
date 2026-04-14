@@ -4,7 +4,7 @@ export type Lead = {
   id: string;
   first_name: string;
   last_name: string;
-  email: string;
+  email: string;       // empty string = not yet populated
   company: string;
   title: string;
 };
@@ -50,15 +50,17 @@ export async function GET() {
           return field?.value ?? "";
         };
 
-        // Split task name into first / last name
-        const nameParts = (task.name ?? "").trim().split(/\s+/);
-        const first_name = nameParts[0] ?? "";
-        const last_name = nameParts.slice(1).join(" ");
+        // Task name is typically "Company Name — City, State" for this list
+        // Use the full name as the display name; split on em-dash if present
+        const rawName = (task.name ?? "").replace(/^[⚡❄️✅🔥]\s*/, "").trim();
+        const dashParts = rawName.split(/\s*[—–-]\s*/);
+        const first_name = dashParts[0]?.trim() ?? rawName;
+        const last_name = dashParts[1]?.trim() ?? "";
 
-        // Email: try "Lead email" first (Uppgoal CRM field), then common alternatives
+        // Email: try all common field names
         const email =
-          cf("Lead email") ||
           cf("email") ||
+          cf("Lead email") ||
           cf("work email") ||
           cf("email address") ||
           "";
@@ -67,18 +69,19 @@ export async function GET() {
           cf("company") ||
           cf("company name") ||
           cf("organization") ||
-          "";
+          first_name; // fall back to the name itself (business name)
 
         const title =
           cf("title") ||
           cf("job title") ||
           cf("position") ||
           cf("role") ||
+          cf("Lead Status Update") ||
           "";
 
         return { id: task.id, first_name, last_name, email, company, title };
-      })
-      .filter((l) => l.email); // only include leads that have an email
+      });
+      // No email filter — show all leads; email is required only at launch time
 
     return NextResponse.json({ leads, total: leads.length });
   } catch (err) {
