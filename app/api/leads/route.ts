@@ -13,10 +13,10 @@ export async function GET() {
   const token = process.env.CLICKUP_API_TOKEN;
   const listId = process.env.CLICKUP_LIST_ID;
 
-  if (!token || token === "REPLACE_WITH_YOUR_CLICKUP_API_TOKEN") {
+  if (!token || token.startsWith("REPLACE_")) {
     return NextResponse.json({ error: "CLICKUP_API_TOKEN not configured." }, { status: 500 });
   }
-  if (!listId || listId === "REPLACE_WITH_YOUR_CLICKUP_LIST_ID") {
+  if (!listId || listId.startsWith("REPLACE_")) {
     return NextResponse.json({ error: "CLICKUP_LIST_ID not configured." }, { status: 500 });
   }
 
@@ -24,11 +24,8 @@ export async function GET() {
     const res = await fetch(
       `https://api.clickup.com/api/v2/list/${listId}/task?include_closed=false&page=0`,
       {
-        headers: {
-          Authorization: token,
-          "Content-Type": "application/json",
-        },
-        next: { revalidate: 60 }, // cache 1 min
+        headers: { Authorization: token },
+        next: { revalidate: 60 },
       }
     );
 
@@ -43,30 +40,45 @@ export async function GET() {
     const data = await res.json();
     const tasks: ClickUpTask[] = data.tasks ?? [];
 
-    // Map ClickUp tasks → lead objects
-    // Tries common field names; adjust to match your list's custom field names
     const leads: Lead[] = tasks
       .map((task) => {
-        const cf = (name: string) =>
-          task.custom_fields?.find(
-            (f: { name: string }) => f.name.toLowerCase() === name.toLowerCase()
-          )?.value ?? "";
-
-        // ClickUp name is usually "First Last" — try splitting first
-        const nameParts = (task.name ?? "").trim().split(/\s+/);
-        const firstFromName = nameParts[0] ?? "";
-        const lastFromName = nameParts.slice(1).join(" ");
-
-        return {
-          id: task.id,
-          first_name: cf("first name") || cf("firstname") || firstFromName,
-          last_name: cf("last name") || cf("lastname") || lastFromName,
-          email: cf("email") || cf("work email") || cf("email address") || "",
-          company: cf("company") || cf("company name") || cf("organization") || "",
-          title: cf("title") || cf("job title") || cf("position") || task.name || "",
+        // Helper to find a custom field value by name (case-insensitive)
+        const cf = (name: string): string => {
+          const field = task.custom_fields?.find(
+            (f) => f.name.toLowerCase() === name.toLowerCase()
+          );
+          return field?.value ?? "";
         };
+
+        // Split task name into first / last name
+        const nameParts = (task.name ?? "").trim().split(/\s+/);
+        const first_name = nameParts[0] ?? "";
+        const last_name = nameParts.slice(1).join(" ");
+
+        // Email: try "Lead email" first (Uppgoal CRM field), then common alternatives
+        const email =
+          cf("Lead email") ||
+          cf("email") ||
+          cf("work email") ||
+          cf("email address") ||
+          "";
+
+        const company =
+          cf("company") ||
+          cf("company name") ||
+          cf("organization") ||
+          "";
+
+        const title =
+          cf("title") ||
+          cf("job title") ||
+          cf("position") ||
+          cf("role") ||
+          "";
+
+        return { id: task.id, first_name, last_name, email, company, title };
       })
-      .filter((l) => l.email); // only keep leads with an email
+      .filter((l) => l.email); // only include leads that have an email
 
     return NextResponse.json({ leads, total: leads.length });
   } catch (err) {
