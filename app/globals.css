@@ -1,27 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+*, *::before, *::after { box-sizing: border-box; }
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #0D1929;
+  --surface: #152236;
+  --surface-raised: #1C2E46;
+  --surface-hover: #243552;
+  --border: rgba(255,255,255,0.09);
+  --border-accent: rgba(255,255,255,0.22);
+  --text: #ffffff;
+  --text-muted: rgba(255,255,255,0.55);
+  --text-dim: rgba(255,255,255,0.25);
+  --accent: #E8B97A;
+  --accent-dim: rgba(232,185,122,0.5);
+  --success: #5DDBA8;
+  --success-bg: rgba(93,219,168,0.08);
+  --success-border: rgba(93,219,168,0.25);
+  --error: #FF7B7B;
+  --error-bg: rgba(255,123,123,0.08);
+  --error-border: rgba(255,123,123,0.25);
+  --font-serif: 'Merriweather', Georgia, serif;
+  --font-mono: 'DM Mono', 'Courier New', monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-badge {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
 }
